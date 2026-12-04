@@ -8,7 +8,7 @@
 import { el, openModal, toast, badge } from './dom.js';
 import { parseFragment, joinFragments, readInviteFromHash, decodeInvite } from '../net/invite.js';
 import { shortId } from '../core/util.js';
-import { randomRoomCode, roomLink } from './salon.js';
+import { randomRoomCode, roomLink } from './join.js';
 
 function drawQr(canvas, text, { modules = 0 } = {}) {
   // Vendor: qrcode-generator (MIT) exposes a global `qrcode` function.
@@ -194,7 +194,7 @@ async function startCameraScanner(video, onText, statusNode) {
   return () => cleanups.forEach((fn) => fn());
 }
 
-export function openInviteModal(app, initialTab) {
+export function openHandshakeModal(app, initialTab) {
   const mesh = app.mesh;
   const statusNode = el('p', { class: 'section-note', text: '' });
   const insecure = !window.isSecureContext || ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -559,7 +559,7 @@ export function openInviteModal(app, initialTab) {
   ]);
 
   const modal = openModal({
-    title: 'Inviter ou rejoindre',
+    title: 'Poignée de main sans serveur',
     body,
     wide: true,
     onClose: () => {
@@ -570,7 +570,7 @@ export function openInviteModal(app, initialTab) {
   });
 
   // Onglet de départ : celui demandé, sinon le code du salon.
-  document.getElementById(`tab-${initialTab || 'room'}`)?.click();
+  document.getElementById(`tab-${initialTab || 'create'}`)?.click();
 
   // Côté hôte : dès que l’invité est entré, on le dit et on referme la fenêtre.
   const offEvent = mesh.on('event', (entry) => {

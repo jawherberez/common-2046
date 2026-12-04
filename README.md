@@ -68,19 +68,34 @@ Node ≥ 20 requis (testé sur Node 26.13.1).
 ### Démo à deux navigateurs sur la même machine
 
 L’accueil est la route `#/salon`, une interface de messagerie (détails :
-[`docs/UI-WHATSAPP.md`](docs/UI-WHATSAPP.md)).
+[`docs/UI-WHATSAPP.md`](docs/UI-WHATSAPP.md)). Le bouton **Inviter** propose deux choix :
 
-1. `npm start`
-2. Onglet A : `http://localhost:2046` → votre nom → **Créer un salon**. Le code s’affiche
-   en grand.
-3. Onglet B (autre profil / navigation privée) : tapez le code → **Rejoindre**, ou ouvrez
-   le lien `http://localhost:2046/#/salon?code=<CODE>` (**Copier le lien** dans A).
-4. Aucune validation : B voit « Bienvenue : vous êtes connecté avec … », A voit
-   « … a rejoint le salon ». **Partager un fichier** : il apparaît en bulle chez l’autre.
+- **Créer** : un code à **6 chiffres** (ex. `482 913`) et **un seul QR code** (un lien
+  `…/#/salon?code=482913`, lisible aussi par l’appareil photo du téléphone) ;
+- **Rejoindre** : taper les 6 chiffres (connexion dès le 6ᵉ chiffre, sans bouton), ou
+  **Scanner le QR code** (scanner plein écran, caméra arrière).
 
-Sans serveur : *Inviter → Sans serveur* → **Générer l’invitation** dans A, *J’ai reçu une
-invitation* dans B (scan ou collage). Si B joint encore le serveur, la réponse revient
-seule. Sinon, B affiche un QR de réponse à coller dans A.
+Aucune validation : l’arrivant voit « Bienvenue : vous êtes connecté avec … », les autres
+voient « … a rejoint le salon ». La connexion obtenue est un DataChannel WebRTC direct.
+
+### Hébergement statique (Cloudflare Pages, GitHub Pages…)
+
+Le dossier `public/` suffit : **aucun serveur COMMON**. Sans `/api/health`, l’application
+passe d’elle-même en mode *tracker* : les appareils d’un même code se trouvent via des
+trackers WebTorrent publics (`public/js/net/tracker.js`), qui ne relaient que des offres
+SDP de quelques centaines d’octets ; tout le reste passe en P2P. Des serveurs STUN publics
+sont ajoutés hors réseau local pour traverser les box/4G.
+
+Cloudflare Pages : *Framework preset* `None`, *Build command* vide, *Build output
+directory* `public`. Chaque `git push` redéploie.
+
+Limite : derrière un NAT très restrictif (certains réseaux d’entreprise), il faut un
+serveur TURN (Réglages → ICE). Les trackers publics sont des services tiers gratuits, sans
+garantie de disponibilité.
+
+En local, `npm start` garde le serveur de signalisation maison (`/ws`) ; le mode « sans
+serveur du tout » (offre/réponse par QR) reste dans *Démonstration → Poignée de main QR
+sans serveur*.
 
 ### Démo téléphone / tablette sur le même Wi‑Fi
 
@@ -96,8 +111,8 @@ recommandé pour la caméra : [`docs/HTTPS.md`](docs/HTTPS.md).
 ### Tests
 
 ```bash
-npm test          # 35 tests (28 logique + 5 serveur + 2 contraste)
-npm run test:e2e  # 14 scénarios navigateur réels (Chrome/Edge, CDP, sans dépendance)
+npm test          # 36 tests (29 logique + 5 serveur + 2 contraste)
+npm run test:e2e  # 15 scénarios navigateur réels (Chrome/Edge, CDP, sans dépendance)
 npm run metrics   # régénère public/impact.json
 ```
 
@@ -224,7 +239,7 @@ scripts/metrics.js         comptage de code (préstart)
 tests/
   core.test.js             28 tests de logique
   server.test.js           5 tests d’intégration
-  e2e/run-e2e.js           14 scénarios navigateur (CDP, sans dépendance)
+  e2e/run-e2e.js           15 scénarios navigateur (CDP, sans dépendance)
 docs/
   ARCHITECTURE.md  AXOPEN-COMPLIANCE.md  IMPACT.md  JURY-DEMO.md
   TEST-REPORT.md   HTTPS.md  UI-WHATSAPP.md  screenshot-*.png

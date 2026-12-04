@@ -13,6 +13,7 @@ import { ForwardCache, decideRoute, decrementTtl } from '../core/routing.js';
 import { meshSummary, selectNeighbors, scorePeer } from '../core/mesh.js';
 import { PeerLink, buildIceConfig } from './peer.js';
 import { SignalingClient } from './signaling.js';
+import { TrackerSignaling, DEFAULT_TRACKERS } from './tracker.js';
 import { encodeInvite, decodeInvite, fragmentInvite, buildInviteLink } from './invite.js';
 import { profileFor, DEFAULT_MODE } from '../core/eco.js';
 import { TransferEngine } from './transfer.js';
@@ -68,6 +69,11 @@ export class MeshManager {
     this.timers = {};
     this.iceConfig = buildIceConfig({});
     this.signaling = null;
+    // Mise en relation : 'server' (notre /ws), 'tracker' (trackers WebTorrent publics,
+    // hébergement statique) ou 'auto' (on sonde /api/health une fois).
+    this.rendezvous = 'auto';
+    this.rendezvousResolved = null;
+    this.trackerUrls = DEFAULT_TRACKERS;
     this.started = false;
     this.identityLabel = identity.label || 'Anonyme';
     this.transfer = new TransferEngine(this);
@@ -175,19 +181,68 @@ export class MeshManager {
     }
     await this.store.set('room', room);
     this.signaling?.close();
-    this.signaling = new SignalingClient({
-      room,
-      peerId: this.identity.id,
-      onStatus: (status, detail) => this.emit('signaling', { status, ...detail }),
-      onMessage: (msg) => this.handleRelayedSignal(msg.from, msg.data),
-      onPeers: (peers, meta) => this.handlePresence(peers, meta)
-    });
+    const mode = await this.resolveRendezvous();
+    if (mode === 'tracker') {
+      this.signaling = new TrackerSignaling({
+        room,
+        mesh: this,
+        urls: this.trackerUrls,
+        waitIce: waitIceComplete,
+        onStatus: (status, detail) => this.emit('signaling', { status, ...detail })
+      });
+    } else {
+      this.signaling = new SignalingClient({
+        room,
+        peerId: this.identity.id,
+        onStatus: (status, detail) => this.emit('signaling', { status, ...detail }),
+        onMessage: (msg) => this.handleRelayedSignal(msg.from, msg.data),
+        onPeers: (peers, meta) => this.handlePresence(peers, meta)
+      });
+    }
     this.signaling.connect();
     // L’acceptation est automatique : dès qu’un pair est annoncé dans le salon,
     // maybeConnect() ouvre le canal sans aucune action de l’utilisateur.
     this.note('room-joined', { room, by: 'user' });
     this.emit('room', { room });
     return room;
+  }
+
+  /** Notre serveur répond-il ? Sinon (site statique) : trackers publics. */
+  async resolveRendezvous() {
+    if (this.rendezvous !== 'auto') return this.rendezvous;
+    if (this.rendezvousResolved) return this.rendezvousResolved;
+    let mode = 'tracker';
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2500);
+      const response = await fetch('/api/health', { cache: 'no-store', signal: controller.signal });
+      clearTimeout(timer);
+      const data = response.ok ? await response.json() : null;
+      if (data && /common-2046/.test(String(data.service || ''))) mode = 'server';
+    } catch {
+      mode = 'tracker';
+    }
+    this.rendezvousResolved = mode;
+    return mode;
+  }
+
+  /** Force le mode de mise en relation (tests, réglages). urls : trackers à utiliser. */
+  setRendezvous(mode, urls) {
+    this.rendezvous = ['server', 'tracker'].includes(mode) ? mode : 'auto';
+    this.rendezvousResolved = null;
+    if (Array.isArray(urls) && urls.length) this.trackerUrls = urls;
+  }
+
+  /** Enregistre une RTCPeerConnection négociée ailleurs (tracker) comme lien du maillage. */
+  createLink({ id, pc, dc = null, direction }) {
+    const link = new PeerLink({ id, pc, dc, direction, profile: this.profile, handlers: this.linkHandlers() });
+    if (!dc) pc.ondatachannel = (event) => link.attach(event.channel, 'in');
+    pc.onconnectionstatechange = () => {
+      if (['failed', 'closed'].includes(pc.connectionState)) link.close(`pc-${pc.connectionState}`);
+    };
+    this.peers.set(id, link);
+    this.emit('peers', this.peerList());
+    return link;
   }
 
   leaveRoom() {
@@ -804,7 +859,10 @@ export class MeshManager {
     if (existing && existing !== link) existing.close('duplicate-identity');
     link.id = peerId;
     this.peers.set(peerId, link);
+    if (link.arrival && !this.arrivals.has(peerId)) this.arrivals.set(peerId, link.arrival);
+    if (this.room) this.roomPeers.add(peerId);
     this.emit('peers', this.peerList());
+    this.emit('presence', { peers: [...this.roomPeers] });
   }
 
   onHello(link, envelope) {

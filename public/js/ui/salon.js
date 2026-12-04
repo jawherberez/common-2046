@@ -15,22 +15,13 @@ import { el, toast } from './dom.js';
 import { formatBytes, shortId } from '../core/util.js';
 import { publishFiles, previewArchive } from './views.js';
 import { deviceName } from '../net/mesh.js';
+import { randomRoomCode, roomLink, formatCode, codeField, openScanner } from './join.js';
 
-const ROOM_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export { randomRoomCode, roomLink };
+
 const HIDDEN_DOWN_REASONS = new Set(['glare', 'duplicate-identity', 'already-connected', 'degree-pruned']);
 
 const time = (at) => new Date(at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-
-export function randomRoomCode(length = 6) {
-  const bytes = crypto.getRandomValues(new Uint8Array(length));
-  return [...bytes].map((b) => ROOM_ALPHABET[b % ROOM_ALPHABET.length]).join('');
-}
-
-export function roomLink(room) {
-  const url = new URL(location.href);
-  url.hash = `/salon?code=${room}`;
-  return url.toString();
-}
 
 const initialOf = (text) => (String(text || '?').trim().charAt(0) || '?').toUpperCase();
 
@@ -38,13 +29,13 @@ const initialOf = (text) => (String(text || '?').trim().charAt(0) || '?').toUppe
 export function phraseFor(entry, nameOf) {
   switch (entry.kind) {
     case 'room-joined':
-      return `Vous êtes dans le salon ${entry.room}. Les appareils qui saisissent ce code vous rejoignent automatiquement.`;
+      return `Vous êtes dans le salon ${formatCode(entry.room)}. Les appareils qui saisissent ce code vous rejoignent automatiquement.`;
     case 'peer-joined':
       return entry.newcomer ? `${entry.label || nameOf(entry.peer)} a rejoint le salon` : `Bienvenue : vous êtes connecté avec ${entry.label || nameOf(entry.peer)}`;
     case 'invite-joined':
       if (entry.alreadyOpen) return 'Vous étiez déjà connecté à cette personne.';
       return entry.relayed
-        ? `Invitation acceptée : connexion automatique au salon ${entry.room || ''}`.trim()
+        ? `Invitation acceptée : connexion automatique au salon ${formatCode(entry.room || '')}`.trim()
         : 'Invitation acceptée. Le serveur est injoignable : montrez le code de réponse à l’autre appareil.';
     case 'peer-left-room':
       return `${entry.label || nameOf(entry.peer)} a quitté le salon`;
@@ -77,15 +68,6 @@ function nameResolver(app) {
 /* ------------------------------------------------------------- sidebar */
 
 function onboarding(app) {
-  const codeInput = el('input', {
-    id: 'salon-code',
-    type: 'text',
-    inputMode: 'text',
-    placeholder: 'Ex. K7M2QX',
-    maxLength: 12,
-    autocomplete: 'off',
-    'aria-label': 'Code du salon'
-  });
   const current = app.state.identity?.label;
   const nameInput = el('input', {
     id: 'salon-name',
@@ -95,54 +77,45 @@ function onboarding(app) {
     autocomplete: 'nickname',
     value: current && current !== 'Anonyme' ? current : ''
   });
-  const join = async (code) => {
-    try {
-      const name = nameInput.value.trim();
-      if (name && name !== current) {
-        await app.mesh.setLabel(name);
-        app.state.identity.label = name;
-      }
-      await app.mesh.joinRoom(code);
-      await app.refresh();
-      app.render();
-    } catch (error) {
-      toast(error.message, 'error');
-      codeInput.focus();
+  const saveName = async () => {
+    const name = nameInput.value.trim();
+    if (name && name !== app.mesh.identityLabel) {
+      await app.mesh.setLabel(name);
+      app.state.identity.label = name;
     }
   };
-  const form = el('form', {
-    class: 'start__join',
-    on: {
-      submit: (event) => {
-        event.preventDefault();
-        join(codeInput.value.trim().toUpperCase());
-      }
-    }
-  }, [
-    el('label', { for: 'salon-code', text: 'Vous avez reçu un code ?' }),
-    el('div', { class: 'start__row' }, [codeInput, el('button', { class: 'btn btn--primary', type: 'submit', text: 'Rejoindre' })])
-  ]);
+  nameInput.addEventListener('change', saveName);
 
   return el('div', { class: 'start' }, [
     el('h2', { class: 'start__title', text: 'Commencez par un salon' }),
-    el('p', { class: 'start__text', text: 'Un salon relie vos appareils. Les fichiers passent directement de l’un à l’autre, jamais par le serveur.' }),
-    el('div', { class: 'start__name' }, [
-      el('label', { for: 'salon-name', text: 'Votre nom (visible par le salon)' }),
-      nameInput
-    ]),
+    el('p', { class: 'start__text', text: 'Un salon relie vos appareils. Les fichiers passent directement de l’un à l’autre, jamais par un serveur.' }),
+    el('div', { class: 'start__name' }, [el('label', { for: 'salon-name', text: 'Votre nom (visible par le salon)' }), nameInput]),
     el('button', {
       class: 'btn btn--primary btn--block',
       type: 'button',
       text: 'Créer un salon',
-      on: { click: () => join(randomRoomCode()) }
+      on: {
+        click: async () => {
+          await saveName();
+          app.openInvite('create');
+        }
+      }
     }),
-    form,
-    el('button', {
-      class: 'btn btn--block',
-      type: 'button',
-      text: 'Scanner un QR d’invitation',
-      on: { click: () => app.openInvite('join') }
-    })
+    el('div', { class: 'start__join' }, [
+      el('p', { class: 'start__label', text: 'Rejoindre un salon : tapez son code à 6 chiffres' }),
+      codeField(app, { onJoined: () => saveName() }),
+      el('button', {
+        class: 'btn btn--block',
+        type: 'button',
+        text: 'Scanner le QR code',
+        on: {
+          click: async () => {
+            await saveName();
+            openScanner(app);
+          }
+        }
+      })
+    ])
   ]);
 }
 
@@ -165,10 +138,10 @@ function roomCard(app, room) {
   });
   return el('div', { class: 'room-card' }, [
     el('p', { class: 'room-card__label', text: 'Code du salon' }),
-    el('p', { class: 'room-card__code', text: room, 'aria-label': `Code du salon : ${room.split('').join(' ')}` }),
-    el('p', { class: 'room-card__help', text: 'Donnez ce code, ce lien ou le QR : l’autre appareil entre sans validation de votre part.' }),
+    el('p', { class: 'room-card__code', text: formatCode(room), 'aria-label': `Code du salon : ${room.split('').join(' ')}` }),
+    el('p', { class: 'room-card__help', text: 'Donnez ce code ou faites scanner le QR code : l’autre appareil entre tout seul.' }),
     el('div', { class: 'room-card__actions' }, [
-      el('button', { class: 'btn btn--sm btn--primary', type: 'button', text: 'Afficher le QR', on: { click: () => app.openInvite('room') } }),
+      el('button', { class: 'btn btn--sm btn--primary', type: 'button', text: 'Afficher le QR code', on: { click: () => app.openInvite('create') } }),
       copyBtn
     ])
   ]);
@@ -202,7 +175,7 @@ function sidebar(app, people) {
       })
     );
   }
-  const otherCode = el('input', { type: 'text', placeholder: 'Autre code', maxLength: 12, autocomplete: 'off', 'aria-label': 'Code d’un autre salon' });
+
   return el('aside', { class: 'salon__side', 'aria-label': 'Salon et participants' }, [
     roomCard(app, room),
     el('h2', { class: 'salon__section', text: `Dans le salon (${people.length + 1})` }),
@@ -212,21 +185,8 @@ function sidebar(app, people) {
       : el('p', { class: 'salon__hint', text: 'Personne d’autre pour l’instant. Dès qu’un appareil entre le code, il apparaît ici.' }),
     el('details', { class: 'salon__more' }, [
       el('summary', { text: 'Changer de salon' }),
-      el('form', {
-        class: 'start__row',
-        on: {
-          submit: async (event) => {
-            event.preventDefault();
-            try {
-              await app.mesh.joinRoom(otherCode.value.trim().toUpperCase());
-              await app.refresh();
-              app.render();
-            } catch (error) {
-              toast(error.message, 'error');
-            }
-          }
-        }
-      }, [otherCode, el('button', { class: 'btn btn--sm', type: 'submit', text: 'Rejoindre' })]),
+      codeField(app),
+      el('button', { class: 'btn btn--sm', type: 'button', text: 'Scanner un QR code', on: { click: () => openScanner(app) } }),
       el('button', {
         class: 'btn btn--sm btn--ghost',
         type: 'button',
@@ -376,9 +336,9 @@ export function renderSalon(app) {
     }
   }, [
     el('header', { class: 'salon__head' }, [
-      el('span', { class: 'contact__avatar contact__avatar--room', 'aria-hidden': 'true', text: room ? room.charAt(0) : '·' }),
+      el('span', { class: 'contact__avatar contact__avatar--room', 'aria-hidden': 'true', text: room ? '#' : '·' }),
       el('div', { class: 'salon__head-text' }, [
-        el('h1', { class: 'salon__title', text: room ? `Salon ${room}` : 'COMMON / 2046' }),
+        el('h1', { class: 'salon__title', text: room ? `Salon ${formatCode(room)}` : 'COMMON / 2046' }),
         el('p', {
           class: 'salon__subtitle',
           text: !room
@@ -388,7 +348,7 @@ export function renderSalon(app) {
               : 'En attente d’un autre appareil…'
         })
       ]),
-      room ? el('button', { class: 'btn btn--sm', type: 'button', text: 'Inviter', on: { click: () => app.openInvite('room') } }) : null
+      room ? el('button', { class: 'btn btn--sm', type: 'button', text: 'Inviter', on: { click: () => app.openInvite('create') } }) : null
     ]),
     stream,
     el('div', { class: 'salon__composer' }, [

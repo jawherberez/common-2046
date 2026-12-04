@@ -7,7 +7,8 @@ import { renderArchives, renderTransfers } from './views.js';
 import { renderSalon, phraseFor } from './salon.js';
 import { renderNetwork, renderSecurity, renderLab, renderSettings, LAB_TESTS } from './lab.js';
 import { renderImpact } from './impact.js';
-import { openInviteModal } from './qr.js';
+import { openHandshakeModal } from './qr.js';
+import { openRoomSheet } from './join.js';
 import { formatBytes, formatRate, shortId, sleep, clamp } from '../core/util.js';
 import { hashBytes } from '../core/chunking.js';
 import { REPLICA_TARGET } from '../core/replication.js';
@@ -180,7 +181,7 @@ export class App {
     const invite = readInviteFromHash();
     if (invite?.encoded) {
       // Le modal pré-remplit la réponse et l’envoie sans autre clic.
-      openInviteModal(this, 'join');
+      openHandshakeModal(this, 'join');
       history.replaceState(null, '', location.pathname + '#/salon');
     }
   }
@@ -417,8 +418,14 @@ export class App {
 
   /* --------------------------------------------------------------- actions */
 
-  openInvite(tab) {
-    openInviteModal(this, tab);
+  /** Bouton « Inviter » : deux choix, Créer ou Rejoindre. */
+  openInvite(mode) {
+    openRoomSheet(this, mode);
+  }
+
+  /** Démonstration jury : poignée de main QR sans aucun serveur (offre/réponse). */
+  openHandshake(tab) {
+    openHandshakeModal(this, tab);
   }
 
   toast(message, kind = 'info') {

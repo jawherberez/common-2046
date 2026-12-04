@@ -6,15 +6,16 @@ Instructions pour tout agent qui travaille dans ce dépôt.
 
 ```bash
 npm start            # prestart: métriques → serveur :2046
-npm test             # 35 tests : logique, serveur, contraste
-npm run test:e2e     # 14 scénarios navigateur réels (Chrome/Edge via CDP)
+npm test             # 36 tests : logique, serveur, contraste
+npm run test:e2e     # 15 scénarios navigateur réels (Chrome/Edge via CDP)
 npm run metrics      # régénère public/impact.json
 npm run check        # node --check serveur + tests
 ```
 
 ## Invariants à ne pas casser
 
-1. **Le serveur ne voit jamais un octet d’archive.** `server/index.js` sert des fichiers
+1. **Le serveur ne voit jamais un octet d’archive.** (Idem pour les trackers WebTorrent publics
+   utilisés en hébergement statique : ils ne voient que des SDP.) `server/index.js` sert des fichiers
    statiques, tient une `Map` de salons en mémoire et relaie des SDP. Aucune route, aucun
    buffer, aucun log ne doit contenir un contenu d’archive.
 2. **Zéro dépendance** (`dependencies` et `devDependencies` vides). Les seules ressources

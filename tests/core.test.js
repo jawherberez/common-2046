@@ -393,3 +393,19 @@ test('QR fragments reassemble in any order and reject incomplete sets', () => {
   assert.equal(joined.encoded, encoded);
   assert.equal(parseFragment('garbage'), null);
 });
+
+test('salon : code à 6 chiffres, lecture des QR, essaim tracker', async () => {
+  const { randomRoomCode, formatCode, parseScanned } = await import('../public/js/ui/join.js');
+  const { swarmIdFor } = await import('../public/js/net/tracker.js');
+  for (let i = 0; i < 50; i += 1) assert.match(randomRoomCode(), /^[1-9]\d{5}$/);
+  assert.equal(formatCode('482913'), '482 913');
+  assert.deepEqual(parseScanned('482913'), { kind: 'code', code: '482913' });
+  assert.deepEqual(parseScanned('https://common.pages.dev/#/salon?code=482913'), { kind: 'code', code: '482913' });
+  assert.equal(parseScanned('C4z.abc').kind, 'offer');
+  assert.equal(parseScanned('https://example.com/'), null);
+  assert.equal(parseScanned('bonjour'), null);
+  const a = await swarmIdFor('482913');
+  assert.equal(a.length, 20);
+  assert.equal(a, await swarmIdFor('482913'));
+  assert.notEqual(a, await swarmIdFor('482914'));
+});

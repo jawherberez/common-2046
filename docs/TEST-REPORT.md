@@ -14,7 +14,7 @@ explicitement rangé dans « Non exécuté ».
 | Suite | Commande | Résultat |
 | --- | --- | --- |
 | Tests unitaires + intégration serveur + contraste | `npm test` | **35 / 35 réussis** (28 logique, 5 serveur, 2 contraste) |
-| End-to-end multi-navigateurs | `npm run test:e2e` | **14 / 14 réussis**, 0 échec, 0 ignoré (passage du 4 déc., Linux, voir §3 bis) |
+| End-to-end multi-navigateurs | `npm run test:e2e` | **15 / 15 réussis**, 0 échec, 0 ignoré (passage du 4 déc., Linux, voir §3 bis et §3 ter) |
 | Session manuelle 4 contextes (navigateur Freebuff) | — | voir §4 |
 | Vérification visuelle desktop + mobile | captures `docs/screenshot-*.png` | voir §5 |
 
@@ -111,6 +111,19 @@ Captures recapturées en 1280×900 au navigateur headless avec deux contextes is
 `screenshot-salon-accueil.png`, `screenshot-salon-hote.png`, `screenshot-salon-invite.png`,
 `screenshot-invitation-qr.png`, et `screenshot-mobile.png` en 390×844 (débordement
 horizontal mesuré : 0 px).
+
+## 3 ter. Hébergement statique, code à 6 chiffres, scanner (4 déc., matin)
+
+| Vérification | Résultat observé |
+| --- | --- |
+| E2E 15 — code 6 chiffres via tracker | bouton Inviter : **2 choix** ; 6 chiffres tapés dans l’interface → tracker WebTorrent local (`tests/e2e/mini-tracker.js`, même protocole que les trackers publics) : 1 offre et 1 réponse relayées, **1 lien P2P**, pong reçu (RTT 1 ms), « … a rejoint le salon » / « Bienvenue : … », panneau refermé seul |
+| Scanner, décodage réel | Chrome avec caméra factice filmant un QR `…/#/salon?code=482913` : décodé par jsQR en **313 ms**, salon rejoint, scanner fermé, retour sur `#/salon` |
+| Rendu mobile 390×844 | accueil, Créer, Rejoindre et scanner capturés (`docs/screenshot-mobile-*.png`) |
+| `npm test` | 36/36 (nouveau : code 6 chiffres, lecture des QR, empreinte d’essaim) |
+
+**Non vérifié** : trackers publics réels (réseau du poste de test filtré), téléphone réel,
+`BarcodeDetector` (absent du Chrome Linux headless ; le chemin jsQR est celui de Safari iOS),
+connexion entre deux réseaux différents via STUN.
 
 ## 4. Session manuelle — 4 contextes indépendants
 

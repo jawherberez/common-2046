@@ -18,6 +18,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { startMiniTracker } from './mini-tracker.js';
 
 const APP_PORT = Number(process.env.E2E_APP_PORT || 2391);
 const CDP_PORT = Number(process.env.E2E_CDP_PORT || 9333);
@@ -556,6 +557,51 @@ async function main() {
       const guestToast = guestView.toasts.find((t) => /^Bienvenue/.test(t));
       if (!hostToast || !guestToast) throw new Error(`toasts host=${JSON.stringify(hostView.toasts)} guest=${JSON.stringify(guestView.toasts)}`);
       return `relayed=true · invite-completed · host: « ${hostToast} » · guest: « ${guestToast} » · 1 link, 0 orphan`;
+    });
+
+    // 15. Site statique (Cloudflare/GitHub Pages) : pas de serveur COMMON. Le code à
+    // 6 chiffres passe par un tracker WebTorrent (ici un tracker local compatible).
+    await step('Static hosting: 6-digit code via WebTorrent tracker, P2P link, both notified', async () => {
+      const tracker = await startMiniTracker(Number(process.env.E2E_TRACKER_PORT || 2397));
+      try {
+        const host = await newPage(cdp, await makeContext());
+        const guest = await newPage(cdp, await makeContext());
+        for (const page of [host, guest]) {
+          await page.eval(toastSpy);
+          await page.eval(`window.__common2046.mesh.setRendezvous('tracker', [${JSON.stringify(tracker.url)}])`);
+        }
+        const code = String(100000 + Math.floor(Math.random() * 900000));
+        await host.eval(`window.__common2046.mesh.joinRoom('${code}')`);
+        await host.waitFor(`window.__common2046.mesh.signaling?.status === 'online'`, { timeout: 10_000, label: 'host on tracker' });
+        // L'invité passe par l'interface : le bouton Inviter offre deux choix.
+        await guest.eval(`document.getElementById('btn-invite').click()`);
+        await sleep(400);
+        const choices = await guest.eval(`[...document.querySelectorAll('.sheet__choice')].map(b => b.textContent)`);
+        if (choices.length !== 2) throw new Error(`invite sheet shows ${choices.length} choices`);
+        // Taper les 6 chiffres suffit : pas de bouton à cliquer.
+        await guest.eval(`(() => { const i = document.querySelector('.sheet .code-field__input'); i.value = '${code}'; i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+        await host.waitFor(`${joinedEvents}.length >= 1`, { timeout: 30_000, label: 'host greets newcomer' });
+        await guest.waitFor(`${joinedEvents}.length >= 1`, { timeout: 30_000, label: 'guest welcomed' });
+        await sleep(4000);
+        const view = (page) =>
+          page.eval(`({ links: ${peerCount}, kind: window.__common2046.mesh.signaling?.kind || 'server', room: window.__common2046.mesh.room, joined: ${joinedEvents}, toasts: window.__toastLog, sheetOpen: !!document.querySelector('.sheet') })`);
+        const h = await view(host);
+        const g = await view(guest);
+        if (h.kind !== 'tracker' || g.kind !== 'tracker') throw new Error('not in tracker mode');
+        if (g.room !== code) throw new Error(`guest room ${g.room}`);
+        if (h.links !== 1 || g.links !== 1) throw new Error(`expected 1 link each, got host=${h.links} guest=${g.links}`);
+        if (!h.joined[0]?.newcomer || g.joined[0]?.newcomer) throw new Error(`roles host=${JSON.stringify(h.joined)} guest=${JSON.stringify(g.joined)}`);
+        if (g.sheetOpen) throw new Error('invite sheet did not close after joining');
+        const ping = await host.eval('window.__common2046.mesh.probeLatency()');
+        const rtt = (ping || []).find((p) => typeof p.rttMs === 'number');
+        if (!rtt) throw new Error('no pong over the P2P link');
+        const hostToast = h.toasts.find((t) => /a rejoint le salon/.test(t));
+        const guestToast = g.toasts.find((t) => /^Bienvenue/.test(t));
+        if (!hostToast || !guestToast) throw new Error(`toasts host=${JSON.stringify(h.toasts)} guest=${JSON.stringify(g.toasts)}`);
+        return `code ${code} · tracker: ${tracker.stats.offersForwarded} offre(s), ${tracker.stats.answersForwarded} réponse(s) relayées · 1 lien P2P (RTT ${rtt.rttMs} ms) · « ${hostToast} » / « ${guestToast} »`;
+      } finally {
+        tracker.close();
+      }
     });
   } finally {
     if (!keepOpen) await teardown(cdp, contexts);

@@ -247,9 +247,17 @@ export class PeerLink {
 }
 
 /** ICE configuration: empty by default (host candidates suffice on LAN/localhost). */
+/** STUN publics : ne voient que des adresses IP, jamais le contenu des échanges. */
+export const DEFAULT_STUN = 'stun:stun.cloudflare.com:3478,stun:stun.l.google.com:19302';
+
 export function buildIceConfig({ stun = '', turn = '' } = {}) {
   const iceServers = [];
-  if (stun) iceServers.push({ urls: stun.split(',').map((s) => s.trim()).filter(Boolean) });
+  // Sans STUN, deux appareils sur deux réseaux différents (4G / Wi‑Fi) ne se trouvent
+  // pas. En local (localhost, réseau du labo de test) on s'en passe : inutile et lent.
+  const host = globalThis.location?.hostname || '';
+  const local = !host || host === 'localhost' || /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
+  if (!stun && !local) stun = DEFAULT_STUN;
+  if (stun && stun !== 'none') iceServers.push({ urls: stun.split(',').map((s) => s.trim()).filter(Boolean) });
   if (turn?.urls) iceServers.push({ urls: turn.urls, username: turn.username, credential: turn.credential });
   return { iceServers, iceCandidatePoolSize: 0, bundlePolicy: 'max-bundle' };
 }

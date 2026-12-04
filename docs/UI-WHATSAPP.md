@@ -80,6 +80,27 @@ d’autres, en cascade.
 - Pendant qu’une invitation QR est en cours, `maybeConnect()` diffère de 4 s la connexion
   vers un nouveau venu, pour ne pas créer un second canal vers la même personne.
 
+## 3 bis. Version du 4 déc. (matin) : déploiement Cloudflare
+
+Retour terrain sur le site déployé : le code ne permettait pas de se rejoindre (aucun
+`/ws` sur un hébergement statique), le scan ouvrait une petite vidéo dans une fenêtre,
+et « Inviter » mélangeait quatre méthodes. Corrigé :
+
+- **Inviter = deux choix** : *Créer* (code 6 chiffres + un seul QR) / *Rejoindre* (code ou
+  scan). La poignée de main offre/réponse est déplacée dans *Démonstration*.
+- **Code à 6 chiffres** : champ numérique (`inputmode=numeric`,
+  `autocomplete=one-time-code`), connexion automatique au 6ᵉ chiffre.
+- **Scanner plein écran** : caméra arrière, cadre assombri autour, ligne de balayage
+  (désactivée si `prefers-reduced-motion`), vibration et cadre vert à la détection,
+  bouton lampe si le téléphone le permet, repli « Saisir le code » si la caméra est
+  refusée. `BarcodeDetector` quand disponible, sinon jsQR sur le seul carré central.
+- **Mise en relation sans serveur à nous** : trackers WebTorrent publics
+  (`net/tracker.js`), choisis automatiquement quand `/api/health` ne répond pas.
+- **STUN par défaut** hors réseau local : sans lui, deux téléphones sur deux réseaux ne
+  pouvaient pas se connecter.
+
+![Créer](screenshot-mobile-creer.png) ![Rejoindre](screenshot-mobile-rejoindre.png) ![Scanner](screenshot-mobile-scanner.png)
+
 ## 4. Alternatives écartées
 
 Méthode de référence : `plugins/djosibug/skills/prototype/UI.md` (plugin GitHub

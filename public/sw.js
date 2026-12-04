@@ -1,7 +1,7 @@
 /* COMMON / 2046 — offline first service worker.
  * Caches the whole application shell. Archives live in IndexedDB, not here.
  */
-const VERSION = 'c2046-v4.1.0';
+const VERSION = 'c2046-v4.2.0';
 const SHELL = [
   '/',
   '/index.html',
@@ -15,6 +15,7 @@ const SHELL = [
   '/js/ui/dom.js',
   '/js/ui/topology.js',
   '/js/ui/qr.js',
+  '/js/ui/join.js',
   '/js/ui/salon.js',
   '/js/ui/views.js',
   '/js/ui/lab.js',
@@ -31,6 +32,7 @@ const SHELL = [
   '/js/core/eco.js',
   '/js/net/frame.js',
   '/js/net/signaling.js',
+  '/js/net/tracker.js',
   '/js/net/store.js',
   '/js/net/peer.js',
   '/js/net/invite.js',

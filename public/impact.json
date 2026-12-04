@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T03:40:03.796Z",
+  "generatedAt": "2026-12-04T01:06:28.518Z",
   "version": "4.0.0",
   "areas": [
     {
@@ -25,45 +25,45 @@
       "label": "WebRTC, IndexedDB, transferts",
       "role": "p2p",
       "files": 7,
-      "lines": 2605,
-      "code": 2283,
-      "bytes": 93882
+      "lines": 2469,
+      "code": 2182,
+      "bytes": 86623
     },
     {
       "key": "ui",
       "label": "Interface, vues, topologie, LAB",
       "role": "ui",
-      "files": 9,
-      "lines": 3517,
-      "code": 3235,
-      "bytes": 145359
+      "files": 8,
+      "lines": 2908,
+      "code": 2687,
+      "bytes": 122202
     },
     {
       "key": "presentation",
       "label": "HTML + feuille de style",
       "role": "ui",
-      "files": 3,
-      "lines": 1966,
-      "code": 1825,
-      "bytes": 40766
+      "files": 2,
+      "lines": 1487,
+      "code": 1382,
+      "bytes": 31191
     },
     {
       "key": "offline",
       "label": "Service Worker + manifeste",
       "role": "ui",
       "files": 2,
-      "lines": 151,
-      "code": 137,
-      "bytes": 4133
+      "lines": 149,
+      "code": 135,
+      "bytes": 4092
     },
     {
       "key": "tests",
       "label": "Tests unitaires + E2E",
       "role": "qa",
-      "files": 4,
-      "lines": 1271,
-      "code": 1074,
-      "bytes": 56125
+      "files": 3,
+      "lines": 1087,
+      "code": 921,
+      "bytes": 45727
     }
   ],
   "vendor": {
@@ -73,14 +73,14 @@
     "bytes": 313579
   },
   "total": {
-    "files": 35,
-    "lines": 11229,
-    "code": 10008
+    "files": 32,
+    "lines": 9819,
+    "code": 8761
   },
   "dependencies": 0,
   "share": {
     "backend": 5,
-    "p2p": 33
+    "p2p": 36
   },
   "note": "Lignes de code effectives (hors blancs et commentaires), comptées localement par scripts/metrics.js. Aucune estimation : le fichier est régénéré à chaque npm start."
 }

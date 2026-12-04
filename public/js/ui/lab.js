@@ -117,7 +117,7 @@ export function renderNetwork(app) {
       }
     }
   });
-  const inviteBtn = el('button', { class: 'btn', type: 'button', text: 'Invitation QR', on: { click: () => app.openInvite() } });
+  const inviteBtn = el('button', { class: 'btn', type: 'button', text: 'Poignée de main QR sans serveur', on: { click: () => app.openHandshake() } });
 
   const modeCards = MODE_IDS.map((id) => {
     const mode = ECO_MODES[id];
