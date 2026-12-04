@@ -1,0 +1,17 @@
+{
+    "mcpServers":  {
+                       "playwright":  {
+                                          "args":  [
+                                                       "--yes",
+                                                       "@playwright/mcp@latest",
+                                                       "--headless",
+                                                       "--isolated"
+                                                   ],
+                                          "command":  "npx"
+                                      },
+                       "github":  {
+                                      "url":  "https://api.githubcopilot.com/mcp/",
+                                      "bearer_token_env_var":  "GITHUB_MCP_TOKEN"
+                                  }
+                   }
+}

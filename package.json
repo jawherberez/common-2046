@@ -1,0 +1,31 @@
+{
+  "name": "common-2046-p2p",
+  "version": "4.0.0",
+  "private": true,
+  "description": "COMMON / 2046 — Ultimate P2P Edition V4.0. Musée distribué : archives répliquées de pair à pair, signalisation minimale, PWA hors-ligne.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "metrics": "node scripts/metrics.js",
+    "prestart": "node scripts/metrics.js",
+    "start": "node server/index.js",
+    "start:lan": "node server/index.js --lan",
+    "dev": "node server/index.js --lan",
+    "test": "node --test tests/core.test.js tests/server.test.js tests/contrast.test.js",
+    "test:e2e": "node tests/e2e/run-e2e.js",
+    "check": "node --check server/index.js && npm test"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "keywords": [
+    "p2p",
+    "webrtc",
+    "nuit-de-l-info",
+    "axopen",
+    "pwa",
+    "indexeddb"
+  ],
+  "license": "MIT"
+}

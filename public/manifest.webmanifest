@@ -1,0 +1,31 @@
+{
+  "name": "COMMON / 2046 — Ultimate P2P Edition",
+  "short_name": "COMMON 2046",
+  "description": "Musée distribué : archives répliquées de pair à pair, sans serveur de données.",
+  "start_url": "/#/archives",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#04100b",
+  "theme_color": "#04100b",
+  "lang": "fr",
+  "categories": ["education", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "P2P LAB", "url": "/#/lab" },
+    { "name": "Réseau", "url": "/#/network" }
+  ]
+}

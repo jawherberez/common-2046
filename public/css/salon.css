@@ -1,0 +1,406 @@
+/* Accueil « Salon » : structure de messagerie de groupe.
+   - colonne salon + participants, conversation à droite, dépôt de fichier en bas ;
+   - mêmes tokens que app.css (contrastes verrouillés par tests/contrast.test.js),
+     aucune surface translucide derrière du texte ;
+   - le salon parle en langage courant : boutons en casse normale, police sans
+     empattement. Le style « terminal » reste réservé aux écrans techniques.
+   L’élément fort de l’écran est le code du salon, lisible de loin, à recopier. */
+
+.salon {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  height: calc(100dvh - var(--topbar-h) - 120px);
+  min-height: 520px;
+}
+
+.salon .btn {
+  font-family: var(--sans);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.9rem;
+}
+
+/* ------------------------------------------------------------- colonne */
+
+.salon__side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.start {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.start__title {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--mint);
+}
+.start__text {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+.start__join {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+}
+.start__join label {
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+.start__row {
+  display: flex;
+  gap: 8px;
+}
+.start__row input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 1rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.room-card {
+  background: var(--surface);
+  border: 1px dashed var(--green-dim);
+  border-radius: 12px;
+  padding: 14px;
+}
+.room-card__label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.room-card__code {
+  margin: 2px 0 6px;
+  font-family: var(--mono);
+  font-size: clamp(1.7rem, 3.4vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--green);
+  word-break: break-all;
+}
+.room-card__help {
+  margin: 0 0 10px;
+  color: var(--text-2);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.room-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.salon__section {
+  margin: 4px 0 0;
+  font-size: 0.95rem;
+  color: var(--mint);
+}
+.salon__hint {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.salon__contacts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.contact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--surface);
+  min-width: 0;
+}
+.contact__avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--surface-2);
+  color: var(--mint);
+  font-weight: 700;
+}
+.contact--self .contact__avatar {
+  border: 1px solid var(--green-dim);
+  color: var(--green);
+}
+.contact__avatar--room {
+  width: 42px;
+  height: 42px;
+  font-family: var(--mono);
+  color: var(--green);
+  border: 1px solid var(--green-dim);
+}
+.contact__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.contact__name {
+  color: var(--text);
+  font-size: 0.95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.contact__state {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.contact__dot {
+  margin-left: auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--amber);
+}
+.contact__dot.is-online {
+  background: var(--green);
+}
+
+.salon__more {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+.salon__more summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.88rem;
+  padding: 4px 0;
+}
+.salon__more[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ------------------------------------------------------- conversation */
+
+.salon__thread {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.salon__thread.is-dragging {
+  outline: 2px dashed var(--green);
+  outline-offset: -6px;
+}
+
+.salon__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.salon__head-text {
+  flex: 1;
+  min-width: 0;
+}
+.salon__title {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--mint);
+}
+.salon__subtitle {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.salon__stream {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pill {
+  align-self: center;
+  max-width: 88%;
+  margin: 2px 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.pill__time {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.bubble {
+  max-width: min(78%, 440px);
+  padding: 10px 12px 6px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bubble--theirs {
+  align-self: flex-start;
+  background: var(--surface-2);
+  border-top-left-radius: 4px;
+}
+.bubble--mine {
+  align-self: flex-end;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-top-right-radius: 4px;
+}
+.bubble__author {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--green);
+}
+.file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.file__kind {
+  flex: none;
+  min-width: 52px;
+  padding: 10px 6px;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--mint);
+  font-size: 0.76rem;
+  text-align: center;
+}
+.file__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.file__name {
+  color: var(--text);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file__meta {
+  color: var(--text-2);
+  font-size: 0.84rem;
+}
+.bubble__progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--green);
+}
+.bubble__actions {
+  display: flex;
+  gap: 6px;
+}
+.bubble__time {
+  align-self: flex-end;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.salon__empty {
+  margin: auto;
+  max-width: 42ch;
+  text-align: center;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+.salon__empty-title {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--mint);
+}
+
+.salon__composer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+.salon__composer-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------- mobile */
+
+@media (max-width: 900px) {
+  .salon {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 0;
+  }
+  .salon__side {
+    overflow: visible;
+  }
+  .salon__thread {
+    height: 70dvh;
+    min-height: 420px;
+  }
+  .salon__composer {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+  .bubble {
+    max-width: 92%;
+  }
+}
+
+.start__name {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.start__name label {
+  color: var(--text-2);
+  font-size: 0.9rem;
+}

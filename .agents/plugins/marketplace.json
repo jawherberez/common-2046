@@ -1,0 +1,20 @@
+{
+    "name":  "djosibug",
+    "interface":  {
+                      "displayName":  "djosibug"
+                  },
+    "plugins":  [
+                    {
+                        "policy":  {
+                                       "installation":  "AVAILABLE",
+                                       "authentication":  "ON_INSTALL"
+                                   },
+                        "category":  "Developer Tools",
+                        "name":  "djosibug",
+                        "source":  {
+                                       "path":  "./plugins/djosibug",
+                                       "source":  "local"
+                                   }
+                    }
+                ]
+}

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>COMMON / 2046 — Ultimate P2P Edition</title>
+    <meta
+      name="description"
+      content="COMMON / 2046 : musée distribué. Les archives sont répliquées de pair à pair dans le navigateur. Le serveur ne sert qu’à la découverte initiale."
+    />
+    <meta name="theme-color" content="#04100b" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon.svg" />
+    <link rel="stylesheet" href="/css/app.css" />
+    <link rel="stylesheet" href="/css/salon.css" />
+    <!-- Bibliothèques QR (MIT) : scripts classiques qui exposent `qrcode` et `jsQR`.
+         Sans elles, l’invitation QR tombe en « générateur indisponible ». -->
+    <script defer src="/vendor/qrcode.js"></script>
+    <script defer src="/vendor/jsQR.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu principal</a>
+    <div class="grid-bg" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#/salon" aria-label="COMMON 2046, accueil">
+        <span class="brand__mark" aria-hidden="true">◈</span>
+        <span class="brand__text">COMMON<span class="brand__slash">/</span>2046</span>
+        <span class="brand__tag">P2P</span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav" aria-label="Ouvrir la navigation">
+        <span aria-hidden="true">☰</span>
+      </button>
+
+      <nav id="nav" class="nav" aria-label="Navigation principale">
+        <a href="#/salon" data-view="salon">Salon</a>
+        <a href="#/archives" data-view="archives">Archives</a>
+        <a href="#/transfers" data-view="transfers">Transferts</a>
+        <a href="#/lab" data-view="lab">Démonstration</a>
+        <a href="#/impact" data-view="impact">Impact</a>
+        <a href="#/settings" data-view="settings">Réglages</a>
+      </nav>
+
+      <div class="topbar__status">
+        <button class="chip chip--mode" id="chip-mode" type="button" title="Mode Green P2P — cliquer pour changer">
+          <span class="chip__dot" aria-hidden="true"></span><span id="mode-label">Balanced</span>
+        </button>
+        <span class="chip" id="chip-signaling" title="État de la signalisation">
+          <span class="chip__dot" aria-hidden="true"></span><span id="signaling-label">hors ligne</span>
+        </span>
+        <span class="chip chip--peers" id="chip-peers" title="Pairs connectés">
+          <span aria-hidden="true">◉</span> <strong id="peer-count">0</strong> pair<span id="peer-plural">s</span>
+        </span>
+        <button class="btn btn--primary btn--invite" id="btn-invite" type="button">Inviter</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" hidden></div>
+
+    <main id="main" tabindex="-1">
+      <noscript>
+        <div class="panel">
+          <h1>JavaScript requis</h1>
+          <p>COMMON / 2046 exécute toute la logique P2P dans le navigateur. Activez JavaScript pour continuer.</p>
+        </div>
+      </noscript>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Serveur = découverte + signalisation en mémoire. Aucune archive, aucune base de données ne transite par lui.
+        <span id="footer-room"></span>
+      </p>
+      <p class="footer__meta">
+        <span id="footer-store">IndexedDB</span> ·
+        <span id="footer-version">v4.0</span> · <a href="#/impact">Impact &amp; limites</a> ·
+        <a href="https://www.nuitdelinfo.com/defis/01a1ef0c-f62a-700e-ba82-d70f0da6c70f" target="_blank" rel="noreferrer noopener"
+          >Défi AXOPEN — Nuit de l’Info 2026</a
+        >
+      </p>
+    </footer>
+
+    <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+    <div id="modal-root"></div>
+
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>

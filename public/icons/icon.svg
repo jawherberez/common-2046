@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="COMMON 2046">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#37ffa1"/>
+      <stop offset="1" stop-color="#0b6b47"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+      <stop offset="0" stop-color="#37ffa1" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#04100b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#04100b"/>
+  <rect width="512" height="512" rx="96" fill="url(#glow)"/>
+  <g fill="none" stroke="url(#g)" stroke-width="14" stroke-linecap="round">
+    <circle cx="256" cy="256" r="120" opacity="0.55"/>
+    <circle cx="256" cy="256" r="178" opacity="0.28"/>
+    <path d="M256 136v240M136 256h240" opacity="0.35"/>
+    <path d="M170 170l172 172M342 170L170 342" opacity="0.18"/>
+  </g>
+  <g fill="#37ffa1">
+    <circle cx="256" cy="136" r="18"/>
+    <circle cx="256" cy="376" r="18"/>
+    <circle cx="136" cy="256" r="18"/>
+    <circle cx="376" cy="256" r="18"/>
+  </g>
+  <circle cx="256" cy="256" r="34" fill="#04100b" stroke="#37ffa1" stroke-width="10"/>
+  <text x="256" y="272" font-family="ui-monospace, monospace" font-size="42" fill="#b9ffd9" text-anchor="middle">◈</text>
+</svg>
